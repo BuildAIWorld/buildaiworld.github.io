@@ -66,6 +66,7 @@ main {
 .copy > span {
   grid-area: 1 / 1;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 .sizer,
 .remainder {
