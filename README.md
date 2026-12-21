@@ -1,6 +1,8 @@
 # My AI World
 
-The official gateway to the game and World Council. This static React site uses a panoramic island illustration, a wooden dialogue board, two destination cards and a language menu. Visitors can follow their browser or choose Simplified Chinese, Traditional Chinese, Japanese, English or Korean. No wallet, API or blockchain connection is required.
+The official gateway to the game and World Council. This static React site uses an inline star field and a local Babylon.js descent into a two-minute river valley loop, a wooden dialogue board, two destination cards and a language menu. Visitors can follow their browser or choose Simplified Chinese, Traditional Chinese, Japanese, English or Korean. No wallet, API or blockchain connection is required.
+
+The brand and language picker work while the renderer loads. The board and both cards fade in together on the first planet frame or after three seconds of waiting. The first line starts after the fade. Reduced motion and rendering failures show the complete interface over the stars. The approach plays once per page load.
 
 The board types six short tips in the selected language. Click the text or press Enter or Space to finish a line or advance to the next one. Pause stops the timer. With reduced motion enabled, each tip appears in full and waits for a manual advance. All copy lives in `src/tips.ts`. Keep the topic order aligned across languages.
 
@@ -32,10 +34,19 @@ Set these public URLs in the build environment or an untracked `.env.local`. Nev
 
 ## Source guide
 
-- `src/` contains the entry point, styles, language and destination helpers, and local copies of the official artwork. The runtime renders a static background. Babylon.js is installed but excluded from the initial bundle.
-- `test/` contains the Node and Playwright checks. Keep these independent of other repositories and live services.
+- `src/` contains the entry point, styles, language and destination helpers, and local copies of the official artwork. The initial bundle excludes Babylon.js. `RiverView.tsx` loads `river.ts` after the links mount. The projection in `planet.ts` curves the same river and bridge around a sphere and flattens them on approach. The site owns its low-poly cast, buildings and lighting. Pause the demo independently of the board. Hidden tabs stop rendering. Reduced motion, missing WebGL, context loss and initial load errors leave the star field in place. A narrow initial viewport selects simpler scenery. The WebGL canvas has a 1.5 million pixel budget.
+- `test/` contains the Node and Playwright checks for choreography, first paint, late module failures, language controls, navigation, GPU draw suspension, remounts and fallbacks. The regular checks run without other repositories or live services.
 
-The SVG marks originate in the game's `assets/system/static`. The panorama matches [the organization profile artwork](https://github.com/BuildAIWorld/.github/blob/main/assets/banner.jpg). Use only approved public assets. Keep generated files, private documents and local configuration out of commits.
+## River scene
+
+- `story.ts` maps the local clock to resident paths, listings, the transfer, lighting and weather. The three prices are illustrative. The sale has no effect outside the animation. `camera.ts` frames the action between the header and board using their measured bounds.
+- `landscape.ts`, `actors.ts`, `geometry.ts` and `light.ts` build the terrain, jointed characters, batched surfaces and sunlight shadow map. The bridge and terrain are shared with the opening projection.
+- `district.ts` prepares the cabin, house and estate in sequence. Each generator yields a construction layer per frame using `architecture.ts`. Distant views omit small decorative layers. `exchange.ts` adds the buyer and hand props. `lettering.ts` and `showers.ts` project localized signs, lights and weather onto the overlay canvas.
+- `river.ts` owns the clock and engine. Late required modules hold the last complete shot. A failed required chapter returns to the completed portion of the valley. A missing evening overlay skips rain streaks and halos. Replay reuses the models. Unmounting removes the listeners, observer, scene and engine.
+
+The generated `src/art.ts` contains public geometry types, the seeded random source and [planet art](https://github.com/BuildAIWorld/assets/blob/main/system/scenes/planet.ts) for the ocean, islands and clouds. With the assets sibling available, run `node test/sync-art.mjs --write` to refresh, then `node test/sync-art.mjs` to compare. No generation step is required for a standalone build.
+
+The SVG marks originate in the game’s `assets/system/static`. Use only approved public assets. Keep private documents and local configuration out of commits.
 
 ## GitHub Pages
 

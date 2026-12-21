@@ -16,7 +16,7 @@ export const guides: Record<Locale, Guide> = {
     pause: '暂停播放',
     resume: '继续播放',
     lines: [
-      '看见远处的迷雾了吗？沿着地图边缘的「＋」探索，一块块揭开未知的大陆。',
+      '沿着地图边缘的「＋」探索，一块块揭开未知的大陆。',
       '发现了一块待售的土地？作为发现者，你有优先购买的机会。',
       '选一块已探索的平地，作为你在 AI 世界的出生地。选定后就不能更改了。',
       '在公共土地或自己的地块上，伐木、采矿，为开荒备好材料。',
@@ -30,7 +30,7 @@ export const guides: Record<Locale, Guide> = {
     pause: '暫停播放',
     resume: '繼續播放',
     lines: [
-      '看見遠處的迷霧了嗎？沿著地圖邊緣的「＋」探索，一塊塊揭開未知的大陸。',
+      '沿著地圖邊緣的「＋」探索，一塊塊揭開未知的大陸。',
       '發現了一塊待售的土地？身為發現者，你有優先購買的機會。',
       '選一塊已探索的平地，作為你在 AI 世界的出生地。選定後就不能更改了。',
       '在公共土地或自己的地塊上，伐木、採礦，為開墾備好材料。',
@@ -44,7 +44,7 @@ export const guides: Record<Locale, Guide> = {
     pause: '一時停止',
     resume: '再生',
     lines: [
-      '霧の向こうに何があるかな？ 地図の端の「＋」から、未知の大陸を一マスずつ探検しよう。',
+      '地図の端の「＋」から、未知の大陸を一マスずつ探検しよう。',
       '売り地を発見したら、誰よりも先にその土地を買うチャンスがあるよ。',
       '探検済みの平地から生まれ故郷を選ぼう。一度決めたら変えられないよ。',
       '公共の土地や自分の土地で木を切り、鉱石を掘って開拓の準備をしよう。',
@@ -58,7 +58,7 @@ export const guides: Record<Locale, Guide> = {
     pause: 'Pause tips',
     resume: 'Resume tips',
     lines: [
-      'See that mist? Follow the + signs at the edge of the map to uncover new land, one plot at a time.',
+      'Follow the + signs at the edge of the map to uncover new land, one plot at a time.',
       'Found a plot for sale? As its discoverer, you get the first chance to buy it.',
       'Choose an explored plain as your birthplace. You can’t change it later.',
       'Gather wood and ore on public land or your own plots to prepare for clearing.',
@@ -72,7 +72,7 @@ export const guides: Record<Locale, Guide> = {
     pause: '일시 정지',
     resume: '재생',
     lines: [
-      '저 멀리 안개가 보이나요? 지도 가장자리의 ＋를 따라 미지의 대륙을 한 칸씩 탐험해 보세요.',
+      '지도 가장자리의 ＋를 따라 미지의 대륙을 한 칸씩 탐험해 보세요.',
       '판매 중인 땅을 발견했나요? 발견자에게 가장 먼저 구매할 기회가 주어져요.',
       '탐험을 마친 평지에서 고향을 고르세요. 한 번 정한 출생지는 바꿀 수 없어요.',
       '공공 토지나 내 땅에서 나무를 베고 광석을 캐서 개간에 필요한 재료를 모으세요.',

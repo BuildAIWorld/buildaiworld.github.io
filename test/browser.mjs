@@ -1,3 +1,4 @@
+import { checkRiver } from './river.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
@@ -7,9 +8,20 @@ let server
 try {
   server = await preview({ preview: { host: '127.0.0.1', port: 0 } })
   const url = server.resolvedUrls.local[0]
+  await checkRiver(browser, url)
   const page = await browser.newPage({ locale: 'zh-TW' })
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
+  await page.addInitScript(() => {
+    window.entrances = []
+    document.addEventListener('animationstart', (event) => {
+      if (event.animationName === 'arrive')
+        window.entrances.push({
+          canvas: document.querySelector('.river')?.style.opacity,
+          text: document.querySelector('.copy > span:last-child > span')?.textContent,
+        })
+    })
+  })
   await page.goto(url)
   const language = page.locator('select')
   const line = page.locator('.line')
@@ -17,6 +29,7 @@ try {
   const pause = page.locator('.pause')
   await page.waitForSelector('html[lang="zh-Hant"]')
   await page.waitForFunction(() => document.querySelector('.writing')?.textContent.length > 1)
+  assert.deepEqual(await page.evaluate(() => window.entrances), [{ canvas: '1', text: '' }])
   const position = await page.locator('.game').boundingBox()
   await pause.click()
   const frozen = await page.locator('.remainder').textContent()

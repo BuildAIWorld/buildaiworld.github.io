@@ -3,12 +3,40 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#103952" />
+    <meta name="theme-color" content="#041228" />
     <link rel="icon" type="image/svg+xml" href="/src/logo.svg" />
-    <link rel="preload" href="/src/islands.jpg" as="image" />
+    <style>
+      html {
+        background: radial-gradient(ellipse at 50% 37%, #06465b, #062237 40%, #041228 76%, #030d20) fixed;
+        color-scheme: dark;
+      }
+      .sky, .sky::before, .sky::after {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        content: '';
+      }
+      .sky {
+        background:
+          radial-gradient(circle at 17% 34%, #e1faff 0.7px, transparent 1.4px) 0 0 / 243px 157px,
+          radial-gradient(circle at 52% 78%, #8fd6fdbd 0.5px, transparent 1.1px) 0 0 / 181px 221px,
+          radial-gradient(circle at 69% 23%, #fff9d5bd 0.6px, transparent 1px) 0 0 / 207px 137px,
+          radial-gradient(circle at 85% 67%, #f8ffff 0.6px, #82dcff5e 1.5px, transparent 4px) 0 0 / 367px 281px;
+      }
+      .sky::before, .sky::after {
+        width: 13px;
+        height: 13px;
+        top: 34%;
+        left: 12%;
+        background: #ffe48b;
+        clip-path: polygon(50% 0, 61% 38%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 38%);
+      }
+      .sky::after { left: 80%; top: 20%; transform: scale(.78); }
+    </style>
     <title>My AI World</title>
   </head>
   <body>
+    <div class="sky" aria-hidden="true"></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

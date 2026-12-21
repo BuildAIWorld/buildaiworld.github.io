@@ -3,7 +3,6 @@
 }
 body {
   margin: 0;
-  background: #103952;
   color: white;
   font-family: system-ui, sans-serif;
 }
@@ -14,9 +13,8 @@ body {
   flex-direction: column;
   justify-content: space-between;
   gap: 48px;
-  background:
-    linear-gradient(#021d38a8, transparent 24%, transparent 54%, #012036e8),
-    url('./islands.jpg') 52% center / cover no-repeat;
+  position: relative;
+  isolation: isolate;
   padding: max(3vh, env(safe-area-inset-top)) max(4vw, env(safe-area-inset-right))
     max(6vh, env(safe-area-inset-bottom)) max(4vw, env(safe-area-inset-left));
 }
@@ -169,7 +167,6 @@ small {
 }
 @media (max-width: 740px) and (orientation: portrait) {
   #root {
-    background-position-x: 68%;
     padding-bottom: max(5vh, env(safe-area-inset-bottom));
   }
   .portals {
@@ -205,5 +202,62 @@ small {
   }
   .portals svg {
     width: 16px;
+  }
+}
+
+main[data-stage='waiting'] {
+  visibility: hidden;
+  opacity: 0;
+}
+main[data-stage='entering'] {
+  animation: arrive 600ms ease both;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.river,
+.effects,
+#root::before {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -2;
+}
+.river {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+#root::before {
+  content: '';
+  z-index: -1;
+  background: linear-gradient(#0324468c, transparent 20%, transparent 48%, #062446a1 95%);
+}
+.demo {
+  position: absolute;
+  right: 4vw;
+  top: calc(max(3vh, env(safe-area-inset-top)) + clamp(60px, 6vw, 86px));
+  border: 1px solid #ffffff70;
+  color: white;
+  background: #072d46ba;
+  font: 600 12px system-ui;
+  border-radius: 24px;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+.demo span {
+  display: inline-block;
+  width: 14px;
+}
+@media (max-height: 500px) {
+  .demo {
+    top: 58px;
+    padding: 4px 9px;
   }
 }

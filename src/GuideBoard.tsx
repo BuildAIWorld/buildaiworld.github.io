@@ -5,7 +5,7 @@ import './board.css'
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 
-export function GuideBoard({ locale }: { locale: Locale }) {
+export function GuideBoard({ locale, active }: { locale: Locale; active: boolean }) {
   const [topic, setTopic] = useState(0)
   const [paused, setPaused] = useState(false)
   const [hidden, setHidden] = useState(document.hidden)
@@ -43,7 +43,7 @@ export function GuideBoard({ locale }: { locale: Locale }) {
   }
 
   useEffect(() => {
-    if (paused || hidden || reduced) return
+    if (!active || paused || hidden || reduced) return
     const id = window.setTimeout(
       () => {
         if (done) next()
@@ -52,7 +52,7 @@ export function GuideBoard({ locale }: { locale: Locale }) {
       done ? 5000 : locale === 'en' ? 33 : 78,
     )
     return () => clearTimeout(id)
-  }, [locale, count, topic, paused, hidden, reduced])
+  }, [active, locale, count, topic, paused, hidden, reduced])
 
   return (
     <section className="board">
@@ -68,8 +68,8 @@ export function GuideBoard({ locale }: { locale: Locale }) {
             </span>
           ))}
           <span>
-            <span className={done || paused ? undefined : 'writing'}>
-              {letters.slice(0, count).join('')}
+            <span className={!active || done || paused ? undefined : 'writing'}>
+              {active ? letters.slice(0, count).join('') : null}
             </span>
             <span className="remainder">{letters.slice(count).join('')}</span>
           </span>

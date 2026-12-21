@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { RiverView } from './RiverView'
+import { useCallback, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { messages, preference, resolveLocale } from './i18n'
 import { destination } from './destination'
@@ -31,6 +32,19 @@ function Home() {
   const [languages, setLanguages] = useState(browserLanguages)
   const locale = resolveLocale(choice, languages)
   const t = messages[locale]
+  const [stage, setStage] = useState<'waiting' | 'entering' | 'visible'>('waiting')
+  const reveal = useCallback((immediate = false) => {
+    setStage((previous) => (immediate ? 'visible' : previous === 'waiting' ? 'entering' : previous))
+  }, [])
+  useEffect(() => {
+    if (stage === 'visible') return
+    // Keep navigation reachable even if browser settings suppress animationend.
+    const timeout =
+      stage === 'waiting'
+        ? window.setTimeout(() => reveal(), 3000)
+        : window.setTimeout(() => reveal(true), 700)
+    return () => clearTimeout(timeout)
+  }, [stage, reveal])
 
   useEffect(() => {
     const refresh = () => setLanguages(browserLanguages())
@@ -55,6 +69,7 @@ function Home() {
 
   return (
     <>
+      <RiverView locale={locale} reveal={reveal} />
       <header>
         <div className="brand">
           <img src={gameIcon} alt="" width="76" height="76" />
@@ -72,8 +87,14 @@ function Home() {
           </select>
         </label>
       </header>
-      <main>
-        <GuideBoard locale={locale} />
+      <main
+        data-stage={stage}
+        inert={stage !== 'visible'}
+        onAnimationEnd={(e) => {
+          if (e.animationName === 'arrive') setStage('visible')
+        }}
+      >
+        <GuideBoard locale={locale} active={stage === 'visible'} />
         <div className="portals">
           {portals.map(({ id, icon, url, port }) => {
             const href = destination(url, location.hostname, port)
