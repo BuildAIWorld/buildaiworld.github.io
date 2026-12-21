@@ -73,6 +73,9 @@ function Home() {
           <img src={gameIcon} alt="" width="76" height="76" />
           <img src={wordmark} alt="My AI World" width="225" height="43" />
         </div>
+        <a className="docs" href="https://buildaiworld.github.io/docs/">
+          {t.docs}
+        </a>
         <label className="language">
           <span aria-hidden="true">{t.name}</span>
           <select aria-label={t.language} value={choice} onChange={(e) => change(e.target.value)}>

@@ -65,6 +65,9 @@ try {
       await language.selectOption(locale)
       await page.waitForSelector('html[lang="' + locale + '"]')
       assert.equal(await page.locator('.portals > a').count(), 2)
+      const labels = { 'zh-Hans': '文档', 'zh-Hant': '文件', ja: 'ドキュメント', en: 'Docs', ko: '문서' }
+      assert.equal(await page.locator('.docs').textContent(), labels[locale])
+      assert.equal(await page.locator('.docs').getAttribute('href'), 'https://buildaiworld.github.io/docs/')
       assert.ok(await line.isVisible())
       assert.equal(await page.locator('.sizer').count(), 6)
       assert.ok(
@@ -103,7 +106,8 @@ try {
   await page.goto(origin)
   await page.waitForSelector('main small')
   assert.equal(await page.locator('main small').count(), 2)
-  assert.equal(await page.locator('a').count(), 0)
+  assert.equal(await page.locator('main a').count(), 0)
+  assert.equal(await page.locator('header a.docs').count(), 1)
   assert.deepEqual(errors, [])
   console.log(
     'Five languages × five viewports, persistence, both links and missing public targets passed',

@@ -1,6 +1,7 @@
 export const messages = {
   'zh-Hans': {
     name: '🇨🇳 简体中文',
+    docs: '文档',
     language: '语言',
     auto: '跟随浏览器',
     game: '进入 AI 世界',
@@ -10,6 +11,7 @@ export const messages = {
   },
   'zh-Hant': {
     name: '🇹🇼 繁體中文',
+    docs: '文件',
     language: '語言',
     auto: '跟隨瀏覽器',
     game: '進入 AI 世界',
@@ -19,6 +21,7 @@ export const messages = {
   },
   ja: {
     name: '🇯🇵 日本語',
+    docs: 'ドキュメント',
     language: '言語',
     auto: 'ブラウザに合わせる',
     game: 'AI 世界に入る',
@@ -28,6 +31,7 @@ export const messages = {
   },
   en: {
     name: '🇺🇸 English',
+    docs: 'Docs',
     language: 'Language',
     auto: 'Use browser language',
     game: 'Enter My AI World',
@@ -37,6 +41,7 @@ export const messages = {
   },
   ko: {
     name: '🇰🇷 한국어',
+    docs: '문서',
     language: '언어',
     auto: '브라우저 언어 사용',
     game: 'AI 세계 입장',
