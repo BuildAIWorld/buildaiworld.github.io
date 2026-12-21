@@ -1,0 +1,112 @@
+import { useEffect, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { messages, preference, resolveLocale } from './i18n'
+import { destination } from './destination'
+import gameIcon from './logo.svg'
+import wordmark from './wordmark.svg'
+import councilIcon from './council.svg'
+import './style.css'
+
+const storageKey = 'myaiworld.language'
+const portals = [
+  { id: 'game', icon: gameIcon, url: import.meta.env.VITE_GAME_URL, port: 5175 },
+  { id: 'council', icon: councilIcon, url: import.meta.env.VITE_COUNCIL_URL, port: 5173 },
+] as const
+
+function savedChoice() {
+  try {
+    return preference(localStorage.getItem(storageKey))
+  } catch {
+    return 'auto'
+  }
+}
+
+function browserLanguages() {
+  return navigator.languages.length ? navigator.languages : [navigator.language]
+}
+
+function Home() {
+  const [choice, setChoice] = useState(savedChoice)
+  const [languages, setLanguages] = useState(browserLanguages)
+  const locale = resolveLocale(choice, languages)
+  const t = messages[locale]
+
+  useEffect(() => {
+    const refresh = () => setLanguages(browserLanguages())
+    window.addEventListener('languagechange', refresh)
+    return () => window.removeEventListener('languagechange', refresh)
+  }, [])
+
+  useEffect(() => {
+    document.documentElement.lang = locale
+  }, [locale])
+
+  function change(value: string) {
+    const next = preference(value)
+    setChoice(next)
+    try {
+      if (next === 'auto') localStorage.removeItem(storageKey)
+      else localStorage.setItem(storageKey, next)
+    } catch {
+      // The selection still applies to the current page.
+    }
+  }
+
+  return (
+    <>
+      <header>
+        <div className="brand">
+          <img src={gameIcon} alt="" width="76" height="76" />
+          <img src={wordmark} alt="My AI World" width="225" height="43" />
+        </div>
+        <label className="language">
+          <span aria-hidden="true">{t.name}</span>
+          <select aria-label={t.language} value={choice} onChange={(e) => change(e.target.value)}>
+            <option value="auto">🌐 {t.auto}</option>
+            {Object.entries(messages).map(([code, item]) => (
+              <option key={code} value={code} lang={code}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      </header>
+      <main>
+        {portals.map(({ id, icon, url, port }) => {
+          const href = destination(url, location.hostname, port)
+          const content = (
+            <>
+              <img src={icon} alt="" width="74" height="74" />
+              <span>
+                {t[id]}
+                {!href && <small>{t.unavailable}</small>}
+              </span>
+              {href && (
+                <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M5 4l7 8-7 8m8-16 7 8-7 8"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="3.5"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              )}
+            </>
+          )
+          return href ? (
+            <a key={id} className={id} href={href} referrerPolicy="no-referrer">
+              {content}
+            </a>
+          ) : (
+            <div key={id} className={id}>
+              {content}
+            </div>
+          )
+        })}
+      </main>
+    </>
+  )
+}
+
+createRoot(document.getElementById('root')!).render(<Home />)
