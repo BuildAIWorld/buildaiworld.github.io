@@ -26,6 +26,7 @@ jobs:
       - run: npm ci
       - run: npm run check
         env:
+          VITE_GAME_PREVIEW: ${{ vars.VITE_GAME_PREVIEW }}
           VITE_GAME_URL: ${{ vars.VITE_GAME_URL }}
           VITE_COUNCIL_URL: ${{ vars.VITE_COUNCIL_URL }}
       - uses: actions/upload-pages-artifact@v5

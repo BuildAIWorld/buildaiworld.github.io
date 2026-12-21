@@ -82,6 +82,9 @@ function Home() {
                 <img src={icon} alt="" width="74" height="74" />
                 <span>
                   {t[id]}
+                  {href && id === 'game' && import.meta.env.VITE_GAME_PREVIEW === 'true' && (
+                    <small>{t.preview}</small>
+                  )}
                   {!href && <small>{t.unavailable}</small>}
                 </span>
                 {href && (

@@ -20,6 +20,8 @@ Open [the website](http://127.0.0.1:5176/). Run the game and Council independent
 | `VITE_GAME_URL` | Game world map | http://127.0.0.1:5175/ |
 | `VITE_COUNCIL_URL` | World Council home | http://127.0.0.1:5173/ |
 
+Set `VITE_GAME_PREVIEW=true` to label the game card as a map preview. The public links currently target [the map](https://buildaiworld.github.io/web/) and [Council](https://buildaiworld.github.io/council/). For a domain change, update both URLs and remove the preview flag only when the full client is available.
+
 Set these public URLs in the build environment or an untracked `.env.local`. Never include credentials. On a public host each card requires a configured HTTPS URL. A missing or invalid destination displays a localized availability notice. All language preferences stay on the current origin.
 
 ## Build and verify
