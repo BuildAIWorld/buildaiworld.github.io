@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { messages, preference, resolveLocale } from './i18n'
 import { destination } from './destination'
+import githubIcon from './github.svg'
 import gameIcon from './logo.svg'
 import wordmark from './wordmark.svg'
 import councilIcon from './council.svg'
@@ -73,9 +74,20 @@ function Home() {
           <img src={gameIcon} alt="" width="76" height="76" />
           <img src={wordmark} alt="My AI World" width="225" height="43" />
         </div>
-        <a className="docs" href="https://buildaiworld.github.io/docs/">
-          {t.docs}
-        </a>
+        <div className="resources">
+          <a href="https://github.com/BuildAIWorld" aria-label="GitHub" title="GitHub">
+            <img src={githubIcon} alt="" width="20" height="20" />
+            <span>GitHub</span>
+          </a>
+          <a className="docs" href="https://buildaiworld.github.io/docs/" aria-label={t.docs} title={t.docs}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <path d="M14 2v6h6M8 12h8m-8 4h6" />
+            </svg>
+            <span>{t.docs}</span>
+          </a>
+        </div>
         <label className="language">
           <span aria-hidden="true">{t.name}</span>
           <select aria-label={t.language} value={choice} onChange={(e) => change(e.target.value)}>

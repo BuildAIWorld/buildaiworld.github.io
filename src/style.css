@@ -39,9 +39,19 @@ header {
 .brand img + img {
   width: min(31vw, 225px);
 }
-.docs {
+.resources {
+  display: flex;
   margin-left: auto;
-  padding: 12px clamp(10px, 1.4vw, 24px);
+  margin-right: 8px;
+}
+.resources a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 7px;
+  padding: 0 clamp(10px, 1vw, 16px);
+  border-radius: 22px;
   color: white;
   font-size: clamp(13px, 1.2vw, 16px);
   font-weight: 650;
@@ -49,15 +59,31 @@ header {
   text-decoration: none;
   white-space: nowrap;
 }
-.docs:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.resources img,
+.resources svg {
+  filter: drop-shadow(0 1px 3px #052845);
+}
+.resources a:hover {
+  background: #05284599;
+}
+@media (width < 768px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  .resources {
+    margin-right: 0;
+  }
+  .resources a {
+    width: 44px;
+    padding: 0;
+  }
+  .resources span {
+    display: none;
+  }
 }
 @media (max-width: 430px) {
   .brand img + img {
-    width: 24vw;
+    width: min(24vw, calc(83vw - 202px));
   }
   header .language {
+    white-space: nowrap;
     padding: 0 8px;
     gap: 6px;
   }

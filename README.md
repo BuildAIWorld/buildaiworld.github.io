@@ -2,7 +2,7 @@
 
 The official gateway to the game and World Council. This static React site uses an inline star field and a local Babylon.js descent into a two-minute river valley loop, a wooden dialogue board, two destination cards and a language menu. Visitors can follow their browser or choose Simplified Chinese, Traditional Chinese, Japanese, English or Korean. No wallet, API or blockchain connection is required.
 
-The header links directly to the [documentation site](https://buildaiworld.github.io/docs/) in all five languages. The docs repository publishes it independently.
+The header links to the [GitHub organization](https://github.com/BuildAIWorld) and the independently published [documentation site](https://buildaiworld.github.io/docs/). Both links keep accessible names when their labels are hidden below 768px or on landscape touch screens up to 500px tall. The local GitHub mark in `src/github.svg` includes its Starlight license.
 
 The initial HTML draws the star field and rotating emblem. If the application has not mounted after eight seconds it offers a reload button. While the renderer downloads and prepares its first frame, the language picker stays usable and the status follows the selected language. The board and both cards fade in together on the first planet frame. The first line starts after the fade. Skip the wait with the button or Escape. Skipping or waiting three seconds after mount opens both links immediately and starts a late scene in the valley. Reduced motion and rendering failures show the complete interface over the stars.
 

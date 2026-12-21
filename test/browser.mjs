@@ -4,10 +4,38 @@ import { chromium } from 'playwright-core'
 import { preview } from 'vite'
 
 const browser = await chromium.launch({ channel: 'chrome' })
+async function checkResources(page, docsLabel, compact) {
+  const language = await page.locator('header .language span').boundingBox()
+  assert.ok(language.height < 28, 'Language label fits on one line')
+  for (const [label, href] of [
+    ['GitHub', 'https://github.com/BuildAIWorld'],
+    [docsLabel, 'https://buildaiworld.github.io/docs/'],
+  ]) {
+    const link = page.getByRole('link', { name: label, exact: true })
+    assert.equal(await link.getAttribute('href'), href)
+    assert.equal(await link.locator('span').isVisible(), !compact)
+    assert.equal(await link.locator('span').textContent(), label)
+    assert.ok(await link.locator('svg, img').isVisible())
+    const box = await link.boundingBox()
+    assert.ok(box.width >= 44 && box.height >= 44)
+  }
+}
+
 let server
 try {
   server = await preview({ preview: { host: '127.0.0.1', port: 0 } })
   const url = server.resolvedUrls.local[0]
+  const phone = await browser.newPage({
+    viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true,
+    locale: 'en', reducedMotion: 'reduce',
+  })
+  await phone.goto(url)
+  await checkResources(phone, 'Docs', true)
+  await phone.keyboard.press('Tab')
+  assert.equal(await phone.evaluate(() => document.activeElement.getAttribute('aria-label')), 'GitHub')
+  await phone.keyboard.press('Tab')
+  assert.ok(await phone.locator('.docs:focus-visible').count())
+  await phone.close()
   await checkRiver(browser, url)
   const page = await browser.newPage({ locale: 'zh-TW' })
   const errors = []
@@ -56,6 +84,7 @@ try {
   for (const [width, height] of [
     [1440, 900],
     [768, 1024],
+    [767, 1024],
     [390, 844],
     [320, 568],
     [667, 375],
@@ -66,8 +95,7 @@ try {
       await page.waitForSelector('html[lang="' + locale + '"]')
       assert.equal(await page.locator('.portals > a').count(), 2)
       const labels = { 'zh-Hans': '文档', 'zh-Hant': '文件', ja: 'ドキュメント', en: 'Docs', ko: '문서' }
-      assert.equal(await page.locator('.docs').textContent(), labels[locale])
-      assert.equal(await page.locator('.docs').getAttribute('href'), 'https://buildaiworld.github.io/docs/')
+      await checkResources(page, labels[locale], width < 768)
       assert.ok(await line.isVisible())
       assert.equal(await page.locator('.sizer').count(), 6)
       assert.ok(
@@ -110,7 +138,7 @@ try {
   assert.equal(await page.locator('header a.docs').count(), 1)
   assert.deepEqual(errors, [])
   console.log(
-    'Five languages × five viewports, persistence, both links and missing public targets passed',
+    'Five languages × six viewports, touch navigation, persistence, both links and missing public targets passed',
   )
 } finally {
   await server?.close()
