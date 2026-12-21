@@ -6,6 +6,7 @@ import gameIcon from './logo.svg'
 import wordmark from './wordmark.svg'
 import councilIcon from './council.svg'
 import './style.css'
+import { GuideBoard } from './GuideBoard'
 
 const storageKey = 'myaiworld.language'
 const portals = [
@@ -72,38 +73,41 @@ function Home() {
         </label>
       </header>
       <main>
-        {portals.map(({ id, icon, url, port }) => {
-          const href = destination(url, location.hostname, port)
-          const content = (
-            <>
-              <img src={icon} alt="" width="74" height="74" />
-              <span>
-                {t[id]}
-                {!href && <small>{t.unavailable}</small>}
-              </span>
-              {href && (
-                <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    d="M5 4l7 8-7 8m8-16 7 8-7 8"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="3.5"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              )}
-            </>
-          )
-          return href ? (
-            <a key={id} className={id} href={href} referrerPolicy="no-referrer">
-              {content}
-            </a>
-          ) : (
-            <div key={id} className={id}>
-              {content}
-            </div>
-          )
-        })}
+        <GuideBoard locale={locale} />
+        <div className="portals">
+          {portals.map(({ id, icon, url, port }) => {
+            const href = destination(url, location.hostname, port)
+            const content = (
+              <>
+                <img src={icon} alt="" width="74" height="74" />
+                <span>
+                  {t[id]}
+                  {!href && <small>{t.unavailable}</small>}
+                </span>
+                {href && (
+                  <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M5 4l7 8-7 8m8-16 7 8-7 8"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="3.5"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                )}
+              </>
+            )
+            return href ? (
+              <a key={id} className={id} href={href} referrerPolicy="no-referrer">
+                {content}
+              </a>
+            ) : (
+              <div key={id} className={id}>
+                {content}
+              </div>
+            )
+          })}
+        </div>
       </main>
     </>
   )

@@ -18,13 +18,13 @@ body {
     linear-gradient(#021d38a8, transparent 24%, transparent 54%, #012036e8),
     url('./islands.jpg') 52% center / cover no-repeat;
   padding: max(3vh, env(safe-area-inset-top)) max(4vw, env(safe-area-inset-right))
-    max(10vh, env(safe-area-inset-bottom)) max(4vw, env(safe-area-inset-left));
+    max(6vh, env(safe-area-inset-bottom)) max(4vw, env(safe-area-inset-left));
 }
 header,
 .brand,
 .language,
-main,
-main > * {
+.portals,
+.portals > * {
   display: flex;
   align-items: center;
 }
@@ -73,7 +73,7 @@ a:focus-visible {
   outline: 3px solid white;
   outline-offset: 6px;
 }
-main {
+.portals {
   justify-content: center;
   gap: clamp(20px, 3vw, 56px);
 }
@@ -89,7 +89,7 @@ main {
   --shine: #b3541d;
   --shadow: #461d24;
 }
-main > * {
+.portals > * {
   position: relative;
   isolation: isolate;
   justify-content: space-between;
@@ -104,8 +104,8 @@ main > * {
   text-shadow: 0 2px 2px var(--shadow);
   filter: drop-shadow(0 5px var(--shadow)) drop-shadow(0 8px 10px #06193680);
 }
-main > *::before,
-main > *::after {
+.portals > *::before,
+.portals > *::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -120,7 +120,7 @@ main > *::after {
   );
   background: var(--edge);
 }
-main > *::after {
+.portals > *::after {
   inset: 2px;
   background:
     linear-gradient(125deg, #ffffff18 24%, transparent 24% 76%, #0001 76%),
@@ -129,15 +129,15 @@ main > *::after {
     inset 0 3px #ffffff40,
     inset 0 -4px #0002;
 }
-main img {
+.portals img {
   width: clamp(48px, 5.3vw, 76px);
   height: auto;
 }
-main svg {
+.portals svg {
   color: var(--edge);
   flex: none;
 }
-main span {
+.portals span {
   flex: 1;
   text-align: center;
   text-wrap: balance;
@@ -149,37 +149,37 @@ small {
   margin-top: 0.25em;
 }
 @media (prefers-reduced-motion: no-preference) {
-  main a,
-  main img,
-  main svg {
+  .portals a,
+  .portals img,
+  .portals svg {
     transition: transform 0.2s ease;
   }
-  main a:hover {
+  .portals a:hover {
     transform: translateY(-6px);
   }
-  main a:hover img {
+  .portals a:hover img {
     transform: rotate(-7deg) scale(1.1);
   }
-  main a:hover svg {
+  .portals a:hover svg {
     transform: translateX(4px);
   }
-  main a:active {
+  .portals a:active {
     transform: translateY(3px);
   }
 }
 @media (max-width: 740px) and (orientation: portrait) {
   #root {
     background-position-x: 68%;
-    padding-bottom: max(8vh, env(safe-area-inset-bottom));
+    padding-bottom: max(5vh, env(safe-area-inset-bottom));
   }
-  main {
+  .portals {
     flex-direction: column;
   }
-  main > * {
+  .portals > * {
     width: min(88vw, 360px);
     font-size: 18px;
   }
-  main img {
+  .portals img {
     width: 56px;
   }
 }
@@ -194,16 +194,16 @@ small {
   .brand img + img {
     width: 136px;
   }
-  main > * {
+  .portals > * {
     min-height: 62px;
     padding: 8px 14px;
     font-size: 15px;
     gap: 4px;
   }
-  main img {
+  .portals img {
     width: 40px;
   }
-  main svg {
+  .portals svg {
     width: 16px;
   }
 }

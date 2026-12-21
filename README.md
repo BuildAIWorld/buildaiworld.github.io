@@ -1,6 +1,8 @@
 # My AI World
 
-The official gateway to the game and World Council. This static React site uses a panoramic island illustration, two destination cards and a language menu. Visitors can follow their browser or choose Simplified Chinese, Traditional Chinese, Japanese, English or Korean. No wallet, API or blockchain connection is required.
+The official gateway to the game and World Council. This static React site uses a panoramic island illustration, a wooden dialogue board, two destination cards and a language menu. Visitors can follow their browser or choose Simplified Chinese, Traditional Chinese, Japanese, English or Korean. No wallet, API or blockchain connection is required.
+
+The board types six short tips in the selected language. Click the text or press Enter or Space to finish a line or advance to the next one. Pause stops the timer. With reduced motion enabled, each tip appears in full and waits for a manual advance. All copy lives in `src/tips.ts`. Keep the topic order aligned across languages.
 
 ## Local preview
 
