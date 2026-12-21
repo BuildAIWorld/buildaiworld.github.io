@@ -32,3 +32,10 @@ Set these public URLs in the build environment or an untracked `.env.local`. Nev
 - `test/` contains the Node and Playwright checks. Keep these independent of other repositories and live services.
 
 The SVG marks originate in the game's `assets/system/static`. The panorama matches [the organization profile artwork](https://github.com/BuildAIWorld/.github/blob/main/assets/banner.jpg). Use only approved public assets. Keep generated files, private documents and local configuration out of commits.
+
+## GitHub Pages
+
+- `.github/` contains repository automation only.
+- `.github/workflows/` builds and publishes the site. The [Pages workflow](.github/workflows/pages.yml) runs on pushes to main or manual dispatch from main. It publishes only the checked `dist/` artifact.
+
+Use GitHub Actions as the Pages source. Set the destination URLs as repository variables before a build. Changes to these variables take effect on the next successful deployment.
