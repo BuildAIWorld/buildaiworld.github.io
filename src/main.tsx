@@ -1,3 +1,4 @@
+import { restrictZoom } from './zoom'
 import { RiverView } from './RiverView'
 import { useCallback, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -36,13 +37,11 @@ function Home() {
   const reveal = useCallback((immediate = false) => {
     setStage((previous) => (immediate ? 'visible' : previous === 'waiting' ? 'entering' : previous))
   }, [])
+  useEffect(restrictZoom, [])
   useEffect(() => {
-    if (stage === 'visible') return
-    // Keep navigation reachable even if browser settings suppress animationend.
-    const timeout =
-      stage === 'waiting'
-        ? window.setTimeout(() => reveal(), 3000)
-        : window.setTimeout(() => reveal(true), 700)
+    if (stage !== 'entering') return
+    // Keep navigation reachable if browser settings suppress animationend.
+    const timeout = window.setTimeout(() => reveal(true), 700)
     return () => clearTimeout(timeout)
   }, [stage, reveal])
 
@@ -69,7 +68,6 @@ function Home() {
 
   return (
     <>
-      <RiverView locale={locale} reveal={reveal} />
       <header>
         <div className="brand">
           <img src={gameIcon} alt="" width="76" height="76" />
@@ -87,6 +85,7 @@ function Home() {
           </select>
         </label>
       </header>
+      <RiverView locale={locale} reveal={reveal} stage={stage} />
       <main
         data-stage={stage}
         inert={stage !== 'visible'}

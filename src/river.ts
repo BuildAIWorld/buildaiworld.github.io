@@ -156,6 +156,11 @@ function compose(scene: Scene, intro: boolean, overlay: HTMLCanvasElement) {
       overlay.height = innerHeight * ratio
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
     },
+    skipIntro() {
+      globe?.dispose()
+      globe = undefined
+      intro = false
+    },
     project() {
       globe = orbit(scene)
     },
@@ -252,6 +257,11 @@ export function start(
     document.addEventListener('visibilitychange', sync)
     sync()
     return {
+      skipIntro() {
+        if (started || !intro) return
+        warming = false
+        world.skipIntro()
+      },
       refresh() {
         if (paused) draw()
       },

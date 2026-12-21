@@ -66,6 +66,9 @@ function sample(t: number) {
 }
 
 export function director(camera: FreeCamera) {
+  // On short portrait screens the framing offset takes the lens past vertical.
+  // Keep screen up aligned with the camera instead of flipping around world Y.
+  camera.updateUpVectorFromRotation = true
   let aspect = 1,
     offset = 0,
     room = 1

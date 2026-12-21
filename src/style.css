@@ -205,6 +205,10 @@ small {
   }
 }
 
+.launch[data-stage='entering'] {
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+}
 main[data-stage='waiting'] {
   visibility: hidden;
   opacity: 0;

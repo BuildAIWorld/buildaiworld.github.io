@@ -1,5 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Locale } from './i18n'
+import emblem from './logo.svg'
+
+const loading = {
+  'zh-Hans': ['正在加载世界…', '正在准备场景…', '跳过动画'],
+  'zh-Hant': ['正在載入世界…', '正在準備場景…', '略過動畫'],
+  en: ['Loading the world…', 'Preparing the scene…', 'Skip intro'],
+  ja: ['世界を読み込み中…', 'シーンを準備中…', 'スキップ'],
+  ko: ['세계 불러오는 중…', '장면 준비 중…', '건너뛰기'],
+} as const
 
 const labels = {
   'zh-Hans': ['场景演示', '暂停演示', '继续演示'],
@@ -12,11 +21,14 @@ const labels = {
 export function RiverView({
   locale,
   reveal,
+  stage,
 }: {
+  stage: 'waiting' | 'entering' | 'visible'
   locale: Locale
   reveal: (immediate?: boolean) => void
 }) {
   const [enabled, setEnabled] = useState(false)
+  const [preparing, setPreparing] = useState(false)
   const [ready, setReady] = useState(false)
   const [paused, setPaused] = useState(false)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -28,6 +40,24 @@ export function RiverView({
     language.current = locale
     player.current?.refresh()
   }, [locale])
+  const skip = useCallback(() => {
+    if (played.current) return
+    played.current = true
+    player.current?.skipIntro()
+    reveal(true)
+  }, [reveal])
+  useEffect(() => {
+    if (stage !== 'waiting') return
+    function escape(event: KeyboardEvent) {
+      if (event.key === 'Escape' && !(event.target instanceof HTMLSelectElement)) skip()
+    }
+    const timer = window.setTimeout(skip, 3000)
+    window.addEventListener('keydown', escape)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('keydown', escape)
+    }
+  }, [stage, skip])
   useEffect(() => {
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
     const update = () => {
@@ -42,6 +72,7 @@ export function RiverView({
     const element = canvas.current
     if (!enabled || !element) return
     let active = true
+    let frame = 0
     const fail = () => {
       if (active) {
         setEnabled(false)
@@ -49,38 +80,62 @@ export function RiverView({
       }
     }
     element.addEventListener('webglcontextlost', fail)
-    import('./river')
-      .then(({ start }) => {
-        if (active)
-          player.current = start(
-            element,
-            () => {
-              if (!active) return
-              played.current = true
-              setReady(true)
-              reveal()
-            },
-            fail,
-            !played.current,
-            overlay.current!,
-            () => language.current,
-          )
+    async function load() {
+      const { start } = await import('./river')
+      if (!active) return
+      setPreparing(true)
+      // Allow one paint before building geometry on the main thread.
+      await new Promise<void>((resolve) => {
+        frame = requestAnimationFrame(() => {
+          frame = requestAnimationFrame(() => resolve())
+        })
       })
-      .catch(fail)
+      if (!active) return
+      player.current = start(
+        element!,
+        () => {
+          if (!active) return
+          played.current = true
+          setReady(true)
+          reveal()
+        },
+        fail,
+        !played.current,
+        overlay.current!,
+        () => language.current,
+      )
+    }
+    load().catch(fail)
     return () => {
       active = false
+      cancelAnimationFrame(frame)
       element.removeEventListener('webglcontextlost', fail)
       player.current?.dispose()
       player.current = null
+      setPreparing(false)
       setReady(false)
       setPaused(false)
     }
   }, [enabled, reveal])
   const [label, pause, resume] = labels[locale]
-  return enabled ? (
+  const [downloading, building, skipLabel] = loading[locale]
+  return (
     <>
-      <canvas ref={canvas} className="river" aria-hidden="true" />
-      <canvas ref={overlay} className="effects" aria-hidden="true" />
+      {stage !== 'visible' && (
+        <div className="launch" data-stage={stage}>
+          <div className="crest">
+            <img src={emblem} width="88" height="88" alt="" />
+          </div>
+          {stage === 'waiting' && (
+            <>
+              <span role="status">{preparing ? building : downloading}</span>
+              <button onClick={skip}>{skipLabel}</button>
+            </>
+          )}
+        </div>
+      )}
+      {enabled && <canvas ref={canvas} className="river" aria-hidden="true" />}
+      {enabled && <canvas ref={overlay} className="effects" aria-hidden="true" />}
       {ready && (
         <button
           className="demo"
@@ -94,5 +149,5 @@ export function RiverView({
         </button>
       )}
     </>
-  ) : null
+  )
 }

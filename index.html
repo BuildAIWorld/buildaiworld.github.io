@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#041228" />
     <link rel="icon" type="image/svg+xml" href="/src/logo.svg" />
     <style>
@@ -32,12 +32,80 @@
         clip-path: polygon(50% 0, 61% 38%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 38%);
       }
       .sky::after { left: 80%; top: 20%; transform: scale(.78); }
+      html { touch-action: pan-y }
+      body { margin: 0 }
+      .launch {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        padding-top: max(74px, calc(42dvh - clamp(55px, 18vmin, 116px)));
+        color: #fff2d1;
+        font: 600 15px/1.5 system-ui, sans-serif;
+        text-align: center;
+      }
+      .crest {
+        position: relative;
+        width: clamp(110px, 36vmin, 232px);
+        aspect-ratio: 1;
+        flex: none;
+        display: grid;
+        place-items: center;
+        background: radial-gradient(closest-side, #ffe79c55, #f9b85319 56%, transparent);
+      }
+      .crest::before, .crest::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: repeating-conic-gradient(#ffdd86 0deg 1deg, transparent 1deg 12deg);
+        mask-image: radial-gradient(closest-side, transparent 53%, #000 64%, transparent 97%);
+      }
+      .crest::after { inset: 9%; transform: rotate(6deg); opacity: .6 }
+      .crest img { position: relative; width: 46%; height: auto; z-index: 1 }
+      .launch button {
+        pointer-events: auto;
+        cursor: pointer;
+        color: #baf6ff;
+        background: #062238cc;
+        border: 1px solid #7ad5ee77;
+        border-radius: 24px;
+        font: inherit;
+        padding: 9px 20px;
+        margin-top: 16px;
+      }
+      .launch button:is(:hover,:focus-visible) { border-color: #ffde8f; color: #ffde8f }
+      @media (prefers-reduced-motion: no-preference) {
+        .crest::before { animation: rays 24s linear infinite }
+        .crest img { animation: float 1.8s ease-in-out infinite alternate }
+      }
+      @keyframes rays { to { transform: rotate(360deg) } }
+      @keyframes float { to { transform: translateY(-7%) } }
     </style>
     <title>My AI World</title>
   </head>
   <body>
     <div class="sky" aria-hidden="true"></div>
-    <div id="root"></div>
+    <div id="root">
+      <div class="launch">
+        <div class="crest"><img src="/src/logo.svg" width="88" height="88" alt="My AI World" /></div>
+        <button id="retry" hidden>Reload</button>
+      </div>
+    </div>
+    <script>
+      // The application replaces this button on mount, even if 3D is still loading.
+      setTimeout(() => {
+        const retry = document.getElementById('retry')
+        if (!retry) return
+        const language = navigator.language
+        if (/^zh/i.test(language)) retry.textContent = /TW|HK|MO|Hant/i.test(language) ? '重新載入' : '重新加载'
+        if (/^ja/i.test(language)) retry.textContent = '再読み込み'
+        if (/^ko/i.test(language)) retry.textContent = '새로고침'
+        retry.onclick = () => location.reload()
+        retry.hidden = false
+      }, 8000)
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

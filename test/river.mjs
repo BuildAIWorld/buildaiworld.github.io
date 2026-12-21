@@ -1,7 +1,153 @@
 import assert from 'node:assert/strict'
 import { gzipSync } from 'node:zlib'
 
+// The bridge is the origin in both the globe and valley projections. Check the
+// actual camera matrix sent to WebGL, including the mobile layout's offset.
+async function checkDescent(browser, url) {
+  const page = await browser.newPage({
+    viewport: { width: 375, height: 667 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 2,
+    locale: 'zh-CN',
+  })
+  await page.addInitScript(() => {
+    window.bridge = []
+    for (const gl of [WebGLRenderingContext, WebGL2RenderingContext]) {
+      const locations = new WeakSet()
+      const lookup = gl.prototype.getUniformLocation
+      const upload = gl.prototype.uniformMatrix4fv
+      gl.prototype.getUniformLocation = function (program, name) {
+        const value = lookup.call(this, program, name)
+        if (value && name === 'viewProjection') locations.add(value)
+        return value
+      }
+      gl.prototype.uniformMatrix4fv = function (location, transpose, m, ...rest) {
+        if (locations.has(location)) {
+          const y = (1 - m[13] / m[15]) * innerHeight * 0.5
+          if (window.bridge.at(-1) !== y) window.bridge.push(y)
+        }
+        return upload.call(this, location, transpose, m, ...rest)
+      }
+    }
+  })
+  for (let visit = 0; visit < 2; visit++) {
+    if (visit) await page.reload()
+    else await page.goto(url)
+    await page.locator('.demo').waitFor()
+    // The first sign module is requested a second into the valley (5.5s).
+    await page.waitForFunction(() =>
+      performance.getEntriesByType('resource').some((r) => r.name.includes('/lettering-')),
+    )
+    const { points, top, bottom } = await page.evaluate(() => ({
+      points: window.bridge,
+      top: document.querySelector('header').getBoundingClientRect().bottom,
+      bottom: document.querySelector('main').getBoundingClientRect().top,
+    }))
+    assert.ok(points.length > 20)
+    assert.ok(
+      points.every((y) => y > top && y < bottom),
+      'bridge left the visible scene',
+    )
+    for (let i = 1; i < points.length; i++)
+      assert.ok(Math.abs(points[i] - points[i - 1]) < 25, 'bridge jumped during descent')
+  }
+  await page.close()
+}
+
+async function checkLaunch(browser, url) {
+  const page = await browser.newPage({
+    viewport: { width: 375, height: 667 },
+    locale: 'zh-CN',
+    isMobile: true,
+    hasTouch: true,
+  })
+  const entry = '**/index-*.js'
+  await page.route(entry, (route) => route.abort(), { times: 1 })
+  await page.goto(url)
+  await page.locator('.crest img').waitFor()
+  assert.equal(await page.locator('header').count(), 0)
+  const retry = page.locator('#retry')
+  await retry.waitFor({ timeout: 11000 })
+  assert.equal(await retry.innerText(), '重新加载')
+  for (const action of ['click', 'Escape']) {
+    const gate = Promise.withResolvers()
+    await page.route(
+      '**/river-*.js',
+      async (route) => {
+        await gate.promise
+        await route.continue()
+      },
+      { times: 1 },
+    )
+    if (action === 'click') await retry.click()
+    else await page.reload()
+    const button = page.locator('.launch button')
+    await page.locator('.launch [role=status]').waitFor()
+    assert.equal(await button.innerText(), '跳过动画')
+    if (action === 'click') await button.click()
+    else await page.keyboard.press('Escape')
+    await page.waitForSelector('main[data-stage="visible"]', { timeout: 1100 })
+    assert.equal(await page.locator('.demo').count(), 0)
+    // Only the globe shader has a curve uniform.
+    await page.evaluate(() => {
+      window.globe = false
+      for (const gl of [WebGLRenderingContext, WebGL2RenderingContext]) {
+        const lookup = gl.prototype.getUniformLocation
+        gl.prototype.getUniformLocation = function (p, n) {
+          if (n === 'curve') window.globe = true
+          return lookup.call(this, p, n)
+        }
+      }
+    })
+    gate.resolve()
+    await page.locator('.demo').waitFor()
+    assert.equal(await page.evaluate(() => window.globe), false)
+    assert.equal(await page.locator('.launch').count(), 0)
+  }
+  await page.close()
+}
+
+async function checkZoom(page) {
+  const result = await page.evaluate(() => {
+    const cancelled = (event) => !document.dispatchEvent(event)
+    const key = (options) =>
+      cancelled(new KeyboardEvent('keydown', { cancelable: true, ...options }))
+    const wheel = (options) => cancelled(new WheelEvent('wheel', { cancelable: true, ...options }))
+    const touch = (type, count) => {
+      const event = new Event(type, { cancelable: true })
+      Object.defineProperty(event, 'touches', { value: Array(count) })
+      return cancelled(event)
+    }
+    return {
+      viewport: document.querySelector('meta[name="viewport"]').content,
+      blocked:
+        ['gesturestart', 'gesturechange', 'gestureend', 'dblclick'].every((type) =>
+          cancelled(new Event(type, { cancelable: true })),
+        ) &&
+        wheel({ ctrlKey: true }) &&
+        wheel({ metaKey: true }) &&
+        key({ key: '+', ctrlKey: true }) &&
+        key({ key: '-', metaKey: true }) &&
+        key({ code: 'Numpad0', ctrlKey: true }) &&
+        touch('touchmove', 2) &&
+        touch('touchstart', 2),
+      ordinary:
+        wheel({}) ||
+        key({ key: '+' }) ||
+        key({ key: 'Tab' }) ||
+        key({ key: '0', ctrlKey: true, altKey: true }) ||
+        touch('touchmove', 1),
+    }
+  })
+  assert.match(result.viewport, /maximum-scale=1.*user-scalable=no/)
+  assert.equal(result.blocked, true)
+  assert.equal(result.ordinary, false)
+}
+
 export async function checkRiver(browser, url) {
+  await checkLaunch(browser, url)
+  await checkDescent(browser, url)
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: 'en' })
   const errors = []
   const chapters = []
@@ -46,12 +192,23 @@ export async function checkRiver(browser, url) {
   assert.equal(await main.getAttribute('data-stage'), 'waiting')
   assert.ok(await main.evaluate((el) => el.inert))
   assert.equal(await page.locator('.line').isVisible(), false)
-  await page.locator('select').selectOption('ja')
-  await page.locator('select').selectOption('en')
+  await checkZoom(page)
+  for (const [code, skip] of [
+    ['zh-Hans', '跳过动画'],
+    ['zh-Hant', '略過動畫'],
+    ['ja', 'スキップ'],
+    ['ko', '건너뛰기'],
+    ['en', 'Skip intro'],
+  ]) {
+    await page.locator('select').selectOption(code)
+    assert.equal(await page.locator('.launch button').innerText(), skip)
+  }
+  assert.equal(await page.locator('.launch [role=status]').innerText(), 'Loading the world…')
   const boardTop = await main.evaluate((el) => el.getBoundingClientRect().top)
   await page.waitForSelector('main[data-stage="visible"]', { timeout: 5000 })
   assert.equal(await main.evaluate((el) => el.getBoundingClientRect().top), boardTop)
   for (const link of ['.game', '.council']) await page.locator(link).click({ trial: true })
+  assert.equal(await page.locator('.launch').count(), 0)
   assert.equal(await demo.count(), 0)
   assert.deepEqual(chapters, [])
   const cabin = page.waitForRequest('**/cabin-*.js')
