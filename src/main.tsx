@@ -1,6 +1,6 @@
 import { restrictZoom } from './zoom'
 import { RiverView } from './RiverView'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { messages, preference, resolveLocale } from './i18n'
 import { destination } from './destination'
@@ -10,6 +10,8 @@ import wordmark from './wordmark.svg'
 import councilIcon from './council.svg'
 import './style.css'
 import { GuideBoard } from './GuideBoard'
+import { updatePage } from './metadata'
+import { About, copy, locales, pagePath } from './About'
 
 const storageKey = 'myaiworld.language'
 const portals = [
@@ -18,6 +20,8 @@ const portals = [
 ] as const
 
 function savedChoice() {
+  const route = locales.find((id) => id !== 'en' && pagePath(id) === location.pathname)
+  if (route) return route
   try {
     return preference(localStorage.getItem(storageKey))
   } catch {
@@ -34,6 +38,7 @@ function Home() {
   const [languages, setLanguages] = useState(browserLanguages)
   const locale = resolveLocale(choice, languages)
   const t = messages[locale]
+  const about = useRef<HTMLDialogElement>(null)
   const [stage, setStage] = useState<'waiting' | 'entering' | 'visible'>('waiting')
   const reveal = useCallback((immediate = false) => {
     setStage((previous) => (immediate ? 'visible' : previous === 'waiting' ? 'entering' : previous))
@@ -54,11 +59,16 @@ function Home() {
 
   useEffect(() => {
     document.documentElement.lang = locale
-  }, [locale])
+    document.title = copy[locale].title
+    document.querySelector('meta[name="description"]')?.setAttribute('content', copy[locale].description)
+  }, [locale, choice])
 
   function change(value: string) {
     const next = preference(value)
     setChoice(next)
+    const path = next === 'auto' ? '/' : pagePath(next)
+    history.replaceState(history.state, '', path + location.search + location.hash)
+    updatePage(next === 'auto' ? 'en' : next)
     try {
       if (next === 'auto') localStorage.removeItem(storageKey)
       else localStorage.setItem(storageKey, next)
@@ -70,10 +80,11 @@ function Home() {
   return (
     <>
       <header>
-        <div className="brand">
+        <button className="brand" aria-label={copy[locale].about} title={copy[locale].about}
+          aria-haspopup="dialog" onClick={() => about.current?.showModal()}>
           <img src={gameIcon} alt="" width="76" height="76" />
           <img src={wordmark} alt="My AI World" width="225" height="43" />
-        </div>
+        </button>
         <div className="resources">
           <a href="https://github.com/BuildAIWorld" aria-label="GitHub" title="GitHub">
             <img src={githubIcon} alt="" width="20" height="20" />
@@ -151,6 +162,14 @@ function Home() {
           })}
         </div>
       </main>
+      <dialog ref={about} className="about" aria-labelledby="about-title"
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') event.stopPropagation()
+        }}>
+        <button aria-label={copy[locale].close} onClick={() => about.current?.close()}>×</button>
+        <About locale={locale} host={location.hostname} game={portals[0].url}
+          council={portals[1].url} preview={import.meta.env.VITE_GAME_PREVIEW === 'true'} />
+      </dialog>
     </>
   )
 }

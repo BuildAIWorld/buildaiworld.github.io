@@ -4,6 +4,14 @@ The official gateway to the game and World Council. This static React site uses 
 
 The header links to the [GitHub organization](https://github.com/BuildAIWorld) and the independently published [documentation site](https://buildaiworld.github.io/docs/). Both links keep accessible names when their labels are hidden below 768px or on landscape touch screens up to 500px tall. The local GitHub mark in `src/github.svg` includes its Starlight license.
 
+## Sharing and discovery
+
+Open the brand in the header to read the project overview. The same text and configured public links are readable without JavaScript. The English share URL is `/`. The localized pages are `/zh-Hans.html`, `/zh-Hant.html`, `/ja.html` and `/ko.html`. A localized URL overrides the browser and any saved language for that visit. Changing the language updates the address without restarting the scene. Automatic selection returns to `/`, where the interface follows the saved choice or browser language.
+
+`vite.config.ts` generates the pages, `robots.txt` and `sitemap.xml`. The static render in `src/search.tsx` shares `src/About.tsx` and `src/metadata.ts` with the client. Keep the public origin and language paths in About aligned with the deployment. The cover reference in `index.html` lets Vite fingerprint [the 1200×630 JPEG](src/my-ai-world.jpg). The build writes its absolute URL into Open Graph, X and JSON-LD metadata. The browser does not need the cover to display the site.
+
+The [square JPEG](src/my-ai-world-square.jpg) is a standalone attachment for manual sharing, excluded from the build. Both illustrations were generated using the public islands artwork as a visual reference. Chat clients control their own link previews. The site does not use the WeChat SDK.
+
 The initial HTML draws the star field and rotating emblem. If the application has not mounted after eight seconds it offers a reload button. While the renderer downloads and prepares its first frame, the language picker stays usable and the status follows the selected language. The board and both cards fade in together on the first planet frame. The first line starts after the fade. Skip the wait with the button or Escape. Skipping or waiting three seconds after mount opens both links immediately and starts a late scene in the valley. Reduced motion and rendering failures show the complete interface over the stars.
 
 The homepage viewport and `src/zoom.ts` limit pinch, double-tap, modified wheel and browser zoom shortcuts where supported. Single-finger vertical scrolling and ordinary keyboard events are preserved. Browser menus and system accessibility controls remain outside the page.
@@ -37,6 +45,7 @@ Set these public URLs in the build environment or an untracked `.env.local`. Nev
 - `npm run check` runs the Node tests, TypeScript check and Vite build. The static output is in `dist/` and uses the site root.
 - `npm run preview` serves the build locally.
 - `npm run test:browser` uses an installed Google Chrome and the default build with both URL variables unset. It checks five languages and eight viewport sizes, simulates the destination pages and verifies the public fallback.
+- `node test/search.mjs` checks the default build in Chrome with and without scripts, including cards, language routes, structured data, search files and the cover size. After building with both current public URLs and the preview flag, use `node test/search.mjs --public` to check the public links locally. These checks do not post to any platform.
 
 ## Source guide
 

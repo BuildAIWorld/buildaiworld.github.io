@@ -31,6 +31,82 @@ header {
 }
 .brand {
   gap: 0.4vw;
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+  min-height: 44px;
+}
+.brand:focus-visible,
+.about button:focus-visible {
+  outline: 3px solid white;
+  border-radius: 12px;
+}
+.about,
+#root > .intro {
+  margin: auto;
+  width: min(540px, 92vw);
+  padding: 0;
+  color: #effafa;
+  background: linear-gradient(145deg, #0c4352, #052443 62%, #081c36);
+  border: 1px solid #8ae6da96;
+  border-radius: 22px;
+  box-shadow: 0 16px 48px #01142a80;
+}
+.about {
+  max-height: 89dvh;
+  overscroll-behavior: contain;
+}
+.about::backdrop {
+  background: #02152abf;
+}
+.about button {
+  float: right;
+  position: sticky;
+  top: 10px;
+  width: 44px;
+  height: 44px;
+  margin: 10px 10px 0 0;
+  background: #08263b;
+  color: white;
+  border-radius: 50%;
+  border: 1px solid #93dcdf88;
+  cursor: pointer;
+  font-size: 24px;
+}
+.about .intro,
+#root > .intro {
+  padding: clamp(18px, 5vw, 32px);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.intro h1 {
+  color: #79ffe2;
+  font-size: 18px;
+  margin: 0 0 12px;
+}
+.intro h2 {
+  margin: 0;
+  font-size: clamp(20px, 5vw, 26px);
+  text-wrap: balance;
+  color: #ffdf96;
+  line-height: 1.35;
+}
+.intro h2:lang(zh) {
+  word-break: keep-all;
+}
+.intro div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.intro a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 650;
+  color: #89f7e2;
+  text-underline-offset: 5px;
 }
 .brand img {
   width: min(9vw, 76px);
