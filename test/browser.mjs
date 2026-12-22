@@ -54,31 +54,45 @@ try {
   const language = page.locator('select')
   const line = page.locator('.line')
   const writing = page.locator('.writing')
-  const pause = page.locator('.pause')
+  const previous = page.locator('.previous')
+  const next = page.locator('.next')
+  const remainder = page.locator('.remainder')
   await page.waitForSelector('html[lang="zh-Hant"]')
   await page.waitForFunction(() => document.querySelector('.writing')?.textContent.length > 1)
   assert.deepEqual(await page.evaluate(() => window.entrances), [{ canvas: '1', text: '' }])
+  assert.equal(await page.locator('.board button').count(), 2)
   const position = await page.locator('.game').boundingBox()
-  await pause.click()
-  const frozen = await page.locator('.remainder').textContent()
-  assert.ok(frozen.length > 0)
-  await page.waitForTimeout(250)
-  assert.equal(await page.locator('.remainder').textContent(), frozen)
-  await line.press('Enter')
-  assert.equal(await page.locator('.remainder').textContent(), '')
-  await line.press('Space')
+  await previous.press('Enter')
+  assert.match(await line.getAttribute('aria-label'), /國境|國界/)
+  await line.click()
+  assert.ok((await remainder.textContent()).length > 0)
+  await next.press('Space')
+  assert.match(await line.getAttribute('aria-label'), /地圖/)
+  await next.click()
   await language.selectOption('en')
   assert.match(await line.getAttribute('aria-label'), /Found a plot/)
+  assert.equal(await previous.getAttribute('aria-label'), 'Previous tip')
+  assert.equal(await next.getAttribute('aria-label'), 'Next tip')
   await language.selectOption('auto')
   assert.deepEqual(await page.locator('.game').boundingBox(), position)
-  await pause.click()
+  await page.waitForFunction(() => document.querySelector('.remainder').textContent === '')
+  const completed = Date.now()
   await page.waitForFunction(() => document.querySelector('.line').ariaLabel.includes('出生地'))
+  assert.ok(Date.now() - completed >= 4600, 'full tip stays visible for the reading interval')
   await writing.waitFor()
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await pause.waitFor({ state: 'detached' })
-  assert.equal(await page.locator('.remainder').textContent(), '')
-  await line.click()
+  await page.evaluate(() => {
+    for (const selector of ['.next', '.next', '.previous'])
+      document.querySelector(selector).click()
+  })
   assert.match(await line.getAttribute('aria-label'), /採礦/)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await writing.waitFor({ state: 'detached' })
+  assert.equal(await remainder.textContent(), '')
+  await previous.click()
+  assert.match(await line.getAttribute('aria-label'), /出生地/)
+  await next.click()
+  assert.match(await line.getAttribute('aria-label'), /採礦/)
+  assert.equal(await remainder.textContent(), '')
   await page.waitForSelector('html[lang="zh-Hant"]')
   assert.equal(await language.locator('option').count(), 6)
   for (const [width, height] of [
@@ -86,6 +100,8 @@ try {
     [768, 1024],
     [767, 1024],
     [390, 844],
+    [392, 650],
+    [375, 667],
     [320, 568],
     [667, 375],
   ]) {
@@ -98,6 +114,46 @@ try {
       await checkResources(page, labels[locale], width < 768)
       assert.ok(await line.isVisible())
       assert.equal(await page.locator('.sizer').count(), 6)
+      const board = await page.locator('.board').boundingBox()
+      const game = await page.locator('.game').boundingBox()
+      const council = await page.locator('.council').boundingBox()
+      assert.ok(game.y > board.y + board.height && game.y === council.y)
+      assert.ok(Math.abs(game.width - council.width) <= 1 && game.x + game.width < council.x)
+      for (const button of [previous, next]) {
+        const box = await button.boundingBox()
+        assert.ok(box.width >= 44 && box.height >= 44)
+        assert.ok(await button.getAttribute('aria-label'))
+      }
+      const copy = await page.locator('.copy').boundingBox()
+      const left = await previous.boundingBox()
+      const right = await next.boundingBox()
+      assert.ok(left.x + left.width <= copy.x && copy.x + copy.width <= right.x)
+      if (width === 392 && height === 650)
+        assert.ok((await page.locator('main').boundingBox()).height <= 190)
+      if (width <= 740) {
+        assert.ok(await page.locator('.game .short-title').isVisible())
+        assert.equal(await page.locator('.game svg').isVisible(), false)
+      }
+      if (locale === 'en') {
+        assert.match(await page.locator('.game').getAttribute('aria-label'), /Enter My AI World/)
+        assert.match(await page.locator('.council').getAttribute('aria-label'), /Enter World Council/)
+      }
+      // A full cycle must fit the same frame without moving either link.
+      const stable = await page.evaluate(async () => {
+        const bounds = () => document.querySelector('.game').getBoundingClientRect().top
+        const top = bounds()
+        const seen = new Set()
+        for (let i = 0; i < 6; i++) {
+          document.querySelector('.next').click()
+          await new Promise(requestAnimationFrame)
+          const line = document.querySelector('.line')
+          seen.add(line.ariaLabel)
+          if (bounds() !== top || line.scrollWidth > line.clientWidth ||
+              line.scrollHeight > line.clientHeight) return false
+        }
+        return seen.size === 6
+      })
+      assert.ok(stable, locale + ' stable frame at ' + width)
       assert.ok(
         await page.evaluate(
           () =>
@@ -138,7 +194,7 @@ try {
   assert.equal(await page.locator('header a.docs').count(), 1)
   assert.deepEqual(errors, [])
   console.log(
-    'Five languages × six viewports, touch navigation, persistence, both links and missing public targets passed',
+    'Five languages × eight viewports, touch navigation, persistence, both links and missing public targets passed',
   )
 } finally {
   await server?.close()

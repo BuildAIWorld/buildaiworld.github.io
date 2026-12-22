@@ -8,7 +8,9 @@ The initial HTML draws the star field and rotating emblem. If the application ha
 
 The homepage viewport and `src/zoom.ts` limit pinch, double-tap, modified wheel and browser zoom shortcuts where supported. Single-finger vertical scrolling and ordinary keyboard events are preserved. Browser menus and system accessibility controls remain outside the page.
 
-The board types six short tips in the selected language. Click the text or press Enter or Space to finish a line or advance to the next one. Pause stops the timer. With reduced motion enabled, each tip appears in full and waits for a manual advance. All copy lives in `src/tips.ts`. Keep the topic order aligned across languages.
+The board types six short tips in the selected language and holds each complete tip for five seconds. The previous and next buttons wrap around and restart typing at the selected tip. Both accept Enter and Space. The text itself has no action. Reduced motion shows each complete tip and waits for manual navigation. The demo pause button only affects the scene. Keep the topic order aligned across languages in `src/tips.ts`.
+
+On phones the board and the row of two links share a width. `src/board.css` reserves the height of the longest localized tip and centers the text between two 44-pixel touch targets. `src/style.css` uses short link titles from `src/i18n.ts` while retaining the full accessible labels and preview or availability messages.
 
 ## Local preview
 
@@ -34,7 +36,7 @@ Set these public URLs in the build environment or an untracked `.env.local`. Nev
 
 - `npm run check` runs the Node tests, TypeScript check and Vite build. The static output is in `dist/` and uses the site root.
 - `npm run preview` serves the build locally.
-- `npm run test:browser` uses an installed Google Chrome and the default build with both URL variables unset. It checks five languages and five viewport sizes, simulates the destination pages and verifies the public fallback.
+- `npm run test:browser` uses an installed Google Chrome and the default build with both URL variables unset. It checks five languages and eight viewport sizes, simulates the destination pages and verifies the public fallback.
 
 ## Source guide
 

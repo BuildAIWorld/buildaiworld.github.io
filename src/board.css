@@ -4,6 +4,8 @@ main {
   gap: clamp(18px, 3vh, 32px);
 }
 .board {
+  --pin: 9px;
+  --inset: 3px;
   --nail: radial-gradient(
     circle at 35% 30%,
     #fff7af,
@@ -19,10 +21,10 @@ main {
   border: 3px solid #311e18;
   border-radius: 14px;
   background:
-    var(--nail) left 3px top 3px / 9px 9px no-repeat,
-    var(--nail) right 3px top 3px / 9px 9px no-repeat,
-    var(--nail) left 3px bottom 3px / 9px 9px no-repeat,
-    var(--nail) right 3px bottom 3px / 9px 9px no-repeat,
+    var(--nail) left var(--inset) top var(--inset) / var(--pin) var(--pin) no-repeat,
+    var(--nail) right var(--inset) top var(--inset) / var(--pin) var(--pin) no-repeat,
+    var(--nail) left var(--inset) bottom var(--inset) / var(--pin) var(--pin) no-repeat,
+    var(--nail) right var(--inset) bottom var(--inset) / var(--pin) var(--pin) no-repeat,
     repeating-linear-gradient(1deg, transparent 0 2px, #5b271b38 3px 4px, transparent 5px 8px),
     linear-gradient(#edaf5b, #a75529 18%, #bd6f30 82%, #f6b458);
   box-shadow:
@@ -32,36 +34,75 @@ main {
     0 8px 16px #041a3066;
 }
 .board button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
   cursor: pointer;
-  color: #fff8de;
-  font-family: inherit;
+  color: #ffda87;
+}
+.previous {
+  left: 13px;
+}
+.next {
+  right: 13px;
+}
+.board button::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-top: 3px solid;
+  border-right: 3px solid;
+  transform: translateX(-2px) rotate(45deg);
+  filter: drop-shadow(1px 1px 1px #041921);
+}
+.board .previous::before {
+  transform: translateX(2px) rotate(-135deg);
 }
 .board button:focus-visible {
-  outline: 3px solid #ffdf7c;
+  outline: 2px solid #ffdf7c;
   outline-offset: -3px;
 }
+.board button:active {
+  color: white;
+}
+@media (hover: hover) {
+  .board button:hover {
+    color: #fff5c4;
+    background: #ffd68815;
+  }
+}
 .line {
-  display: block;
-  width: 100%;
+  display: grid;
+  align-items: center;
   background:
-    radial-gradient(ellipse at 25% 25%, #41675e55, transparent 56%),
+    radial-gradient(ellipse at 50% 15%, #41675e55, transparent 65%),
     repeating-linear-gradient(165deg, #ffffff03 0 1px, transparent 2px 5px), #172f30;
   border: 2px solid #493020;
   border-radius: 5px;
   box-shadow:
     inset 0 2px 6px #041517b3,
     0 1px #ffdd8b;
-  text-align: left;
-  padding: 16px 58px 16px 24px;
+  color: #fff8de;
+  text-align: center;
+  padding: 15px 44px;
   font-size: clamp(18px, 1.6vw, 23px);
   font-weight: 650;
-  letter-spacing: 0.03em;
-  line-height: 1.55;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
   text-shadow: 0 2px #10242a;
   min-height: 84px;
 }
 .copy {
   display: grid;
+  align-items: center;
 }
 .copy > span {
   grid-area: 1 / 1;
@@ -76,66 +117,55 @@ main {
   content: '';
   position: absolute;
   height: 1em;
-  margin: 0.28em 0 0 0.06em;
+  margin: 0.22em 0 0 0.06em;
   border-right: 2px solid #ffda79;
 }
-.pause {
-  position: absolute;
-  right: 14px;
-  top: 14px;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-}
-.board .pause:hover {
-  color: #ffd688;
-}
-.advance {
-  position: absolute;
-  bottom: 28px;
-  right: 28px;
-  width: 16px;
-  height: 9px;
-  background: #ffd376;
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-}
-@media (max-width: 740px) and (orientation: portrait) {
+@media (max-width: 740px), (max-height: 500px) and (orientation: landscape) {
+  main {
+    gap: 12px;
+  }
   .board {
-    width: min(88vw, 400px);
-    padding: 10px;
+    --pin: 6px;
+    --inset: 1px;
+    width: 100%;
+    border-width: 2px;
+    border-radius: 10px;
+    padding: 6px;
+    box-shadow:
+      inset 0 1px #ffe295,
+      inset 0 -2px #88401f,
+      0 2px #311e18,
+      0 5px 12px #041a3055;
   }
   .line {
-    font-size: clamp(16px, 4.2vw, 19px);
-    padding: 14px 40px 14px 14px;
+    font-size: clamp(14px, 3.85vw, 16px);
+    letter-spacing: 0;
+    line-height: 1.4;
+    padding: 9px 26px;
+    min-height: 64px;
+    border-width: 1px;
   }
-  .pause {
-    right: 12px;
-    top: 12px;
+  /* Extend the touch targets into the outer margin, away from the text. */
+  .board .previous {
+    left: -11px;
+    padding-left: 18px;
   }
-  .advance {
-    right: 26px;
+  .board .next {
+    right: -11px;
+    padding-right: 18px;
+  }
+  .board button::before {
+    width: 7px;
+    height: 7px;
   }
 }
 @media (max-height: 500px) and (orientation: landscape) {
-  .board {
-    padding: 8px;
+  main {
+    gap: 9px;
   }
   .line {
-    font-size: 15px;
-    line-height: 1.35;
-    min-height: 63px;
-    padding: 8px 44px 8px 16px;
-  }
-  .pause {
-    right: 9px;
-    top: 8px;
-  }
-  .advance {
-    right: 23px;
-    bottom: 20px;
+    font-size: 14px;
+    padding-block: 5px;
+    min-height: 48px;
   }
 }

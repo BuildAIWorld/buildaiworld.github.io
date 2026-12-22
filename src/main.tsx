@@ -112,15 +112,19 @@ function Home() {
         <div className="portals">
           {portals.map(({ id, icon, url, port }) => {
             const href = destination(url, location.hostname, port)
+            const detail = !href
+              ? t.unavailable
+              : id === 'game' && import.meta.env.VITE_GAME_PREVIEW === 'true'
+                ? t.preview
+                : ''
+            const label = detail ? t[id] + ' · ' + detail : t[id]
             const content = (
               <>
                 <img src={icon} alt="" width="74" height="74" />
-                <span>
-                  {t[id]}
-                  {href && id === 'game' && import.meta.env.VITE_GAME_PREVIEW === 'true' && (
-                    <small>{t.preview}</small>
-                  )}
-                  {!href && <small>{t.unavailable}</small>}
+                <span className="portal-title">
+                  <span className="full-title">{t[id]}</span>
+                  <span className="short-title">{t.compact[id]}</span>
+                  {detail && <small>{detail}</small>}
                 </span>
                 {href && (
                   <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
@@ -136,11 +140,11 @@ function Home() {
               </>
             )
             return href ? (
-              <a key={id} className={id} href={href} referrerPolicy="no-referrer">
+              <a key={id} className={id} aria-label={label} href={href} referrerPolicy="no-referrer">
                 {content}
               </a>
             ) : (
-              <div key={id} className={id}>
+              <div key={id} className={id} role="group" aria-label={label}>
                 {content}
               </div>
             )

@@ -1,20 +1,16 @@
 import type { Locale } from './i18n'
 
 type Guide = {
+  previous: string
   next: string
-  complete: string
-  pause: string
-  resume: string
   lines: [string, string, string, string, string, string]
 }
 
 // Keep the same theme in each position when switching languages.
 export const guides: Record<Locale, Guide> = {
   'zh-Hans': {
-    next: '下一句',
-    complete: '显示完整句子',
-    pause: '暂停播放',
-    resume: '继续播放',
+    previous: '上一条',
+    next: '下一条',
     lines: [
       '沿着地图边缘的「＋」探索，一块块揭开未知的大陆。',
       '发现了一块待售的土地？作为发现者，你有优先购买的机会。',
@@ -25,10 +21,8 @@ export const guides: Record<Locale, Guide> = {
     ],
   },
   'zh-Hant': {
-    next: '下一句',
-    complete: '顯示完整句子',
-    pause: '暫停播放',
-    resume: '繼續播放',
+    previous: '上一則',
+    next: '下一則',
     lines: [
       '沿著地圖邊緣的「＋」探索，一塊塊揭開未知的大陸。',
       '發現了一塊待售的土地？身為發現者，你有優先購買的機會。',
@@ -39,10 +33,8 @@ export const guides: Record<Locale, Guide> = {
     ],
   },
   ja: {
+    previous: '前へ',
     next: '次へ',
-    complete: '全文を表示',
-    pause: '一時停止',
-    resume: '再生',
     lines: [
       '地図の端の「＋」から、未知の大陸を一マスずつ探検しよう。',
       '売り地を発見したら、誰よりも先にその土地を買うチャンスがあるよ。',
@@ -53,10 +45,8 @@ export const guides: Record<Locale, Guide> = {
     ],
   },
   en: {
+    previous: 'Previous tip',
     next: 'Next tip',
-    complete: 'Show full tip',
-    pause: 'Pause tips',
-    resume: 'Resume tips',
     lines: [
       'Follow the + signs at the edge of the map to uncover new land, one plot at a time.',
       'Found a plot for sale? As its discoverer, you get the first chance to buy it.',
@@ -67,10 +57,8 @@ export const guides: Record<Locale, Guide> = {
     ],
   },
   ko: {
+    previous: '이전 안내',
     next: '다음 안내',
-    complete: '전체 문장 보기',
-    pause: '일시 정지',
-    resume: '재생',
     lines: [
       '지도 가장자리의 ＋를 따라 미지의 대륙을 한 칸씩 탐험해 보세요.',
       '판매 중인 땅을 발견했나요? 발견자에게 가장 먼저 구매할 기회가 주어져요.',
