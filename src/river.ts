@@ -4,7 +4,7 @@ import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera.js'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector.js'
 import { Color3, Color4 } from '@babylonjs/core/Maths/math.color.js'
 import { ease, timeline, cast } from './story'
-import { orbit } from './planet'
+import { flattenAt, orbit } from './planet'
 import { daylight, shadows } from './light'
 import { district } from './district'
 import { landscape } from './landscape'
@@ -21,14 +21,15 @@ function compose(scene: Scene, intro: boolean, overlay: HTMLCanvasElement) {
   const sun = daylight(scene)
   const shade = shadows(scene)
   const { land, wave } = landscape(innerWidth < 740)
-  land.build(scene, 'valley')
+  const terrain = land.build(scene, 'valley')
   const stream = wave.build(scene, 'current')
   const lead = resident(scene, 'lead'),
     partner = resident(scene, 'partner')
   const bundle = timber(scene)
   const street = district(scene)
   const ctx = overlay.getContext('2d')!
-  let globe: ReturnType<typeof orbit> | undefined
+  let globe = intro ? orbit(scene) : undefined
+  let prepared = false
   let exchange: ReturnType<typeof import('./exchange').exchange> | undefined
   let lettering: typeof import('./lettering').lettering | undefined
   let evening: typeof import('./showers').evening | undefined
@@ -133,7 +134,10 @@ function compose(scene: Scene, intro: boolean, overlay: HTMLCanvasElement) {
       .setVector3('eye', camera.position)
       .setFloat('farStart', distance + 3.7)
     if (globe) {
-      if (seconds >= 5.6) {
+      // Start work after the first visible globe frame, with the same vertex
+      // attributes the real terrain will use in both render passes.
+      if (!prepared && seconds > 0) prepared = shade.ready(terrain)
+      if (seconds >= flattenAt && prepared) {
         globe.dispose()
         globe = undefined
       } else {
@@ -141,7 +145,7 @@ function compose(scene: Scene, intro: boolean, overlay: HTMLCanvasElement) {
         globe.update(seconds)
       }
     }
-    shade(!globe && (!intro || seconds >= 5.6))
+    if (!globe) shade.draw(intro ? ease(seconds, flattenAt, flattenAt + 0.5) : 1)
     scene.render()
     ctx.clearRect(0, 0, innerWidth, innerHeight)
     if (t > 86) evening?.(ctx, project, shot)
@@ -161,10 +165,9 @@ function compose(scene: Scene, intro: boolean, overlay: HTMLCanvasElement) {
       globe = undefined
       intro = false
     },
-    project() {
-      globe = orbit(scene)
-    },
     advance(time: number, step: number) {
+      // Keep drawing the flattened projection on a slow GPU until both passes are ready.
+      if (globe && time >= flattenAt) return time
       const t = timeline(time, intro).shot.t
       prepare(t)
       // Hold the last complete scene if a later chapter isn't ready.
@@ -198,7 +201,6 @@ export function start(
   try {
     const scene = new Scene(engine)
     const world = compose(scene, intro, overlay)
-    let warming = intro
     let elapsed = 0,
       last = 0,
       paused = false,
@@ -209,13 +211,6 @@ export function start(
         world.render(elapsed, language())
 
         if (!started && scene.isReady()) {
-          // Warm the flat materials before showing the globe to avoid a
-          // shader compilation gap when we release the projection.
-          if (warming) {
-            warming = false
-            world.project()
-            return
-          }
           started = true
           canvas.style.opacity = '1'
           ready()
@@ -259,7 +254,6 @@ export function start(
     return {
       skipIntro() {
         if (started || !intro) return
-        warming = false
         world.skipIntro()
       },
       refresh() {

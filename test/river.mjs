@@ -13,17 +13,57 @@ async function checkDescent(browser, url) {
   })
   await page.addInitScript(() => {
     window.bridge = []
+    // A cleared frame uploads no camera matrix. Sample the actual scene just
+    // after rendering, before the browser discards the WebGL drawing buffer.
+    const frames = { sampled: 0, blank: 0, maxDelta: 0, landed: false }
+    window.descent = frames
+    const sample = document.createElement('canvas')
+    const size = 48
+    sample.width = sample.height = size
+    const ctx = sample.getContext('2d', { willReadFrequently: true })
+    ctx.globalCompositeOperation = 'copy'
+    const clear = CanvasRenderingContext2D.prototype.clearRect
+    let sampling = false
+    let previous
+    CanvasRenderingContext2D.prototype.clearRect = function (...args) {
+      if (sampling && !frames.landed && this.canvas.classList.contains('effects')) {
+        ctx.drawImage(document.querySelector('.river'), 0, 0, size, size)
+        const pixels = ctx.getImageData(0, 0, size, size).data
+        let low = 255,
+          high = 0,
+          delta = 0
+        for (let i = 0; i < pixels.length; i += 4) {
+          low = Math.min(low, pixels[i])
+          high = Math.max(high, pixels[i])
+          if (previous) {
+            for (let j = i; j < i + 3; j++) delta += Math.abs(pixels[j] - previous[j])
+          }
+        }
+        if (high - low < 20) frames.blank++
+        frames.maxDelta = Math.max(frames.maxDelta, delta / (size * size * 3))
+        frames.sampled++
+        previous = pixels
+      }
+      return clear.apply(this, args)
+    }
     for (const gl of [WebGLRenderingContext, WebGL2RenderingContext]) {
-      const locations = new WeakSet()
+      const locations = new WeakMap()
       const lookup = gl.prototype.getUniformLocation
       const upload = gl.prototype.uniformMatrix4fv
+      const set = gl.prototype.uniform1f
       gl.prototype.getUniformLocation = function (program, name) {
         const value = lookup.call(this, program, name)
-        if (value && name === 'viewProjection') locations.add(value)
+        if (value) locations.set(value, name)
         return value
       }
+      gl.prototype.uniform1f = function (location, value) {
+        const name = locations.get(location)
+        if (name === 'curve' && value < 0.05) sampling = true
+        if (sampling && name === 'clock' && value >= 1.7) frames.landed = true
+        return set.call(this, location, value)
+      }
       gl.prototype.uniformMatrix4fv = function (location, transpose, m, ...rest) {
-        if (locations.has(location)) {
+        if (locations.get(location) === 'viewProjection') {
           const y = (1 - m[13] / m[15]) * innerHeight * 0.5
           if (window.bridge.at(-1) !== y) window.bridge.push(y)
         }
@@ -35,15 +75,16 @@ async function checkDescent(browser, url) {
     if (visit) await page.reload()
     else await page.goto(url)
     await page.locator('.demo').waitFor()
-    // The first sign module is requested a second into the valley (5.5s).
-    await page.waitForFunction(() =>
-      performance.getEntriesByType('resource').some((r) => r.name.includes('/lettering-')),
-    )
-    const { points, top, bottom } = await page.evaluate(() => ({
+    await page.waitForFunction(() => window.descent.landed)
+    const { points, top, bottom, frames } = await page.evaluate(() => ({
       points: window.bridge,
       top: document.querySelector('header').getBoundingClientRect().bottom,
       bottom: document.querySelector('main').getBoundingClientRect().top,
+      frames: window.descent,
     }))
+    assert.ok(frames.sampled >= 5, 'sampled the globe-to-valley handoff')
+    assert.equal(frames.blank, 0, 'empty scene during descent')
+    assert.ok(frames.maxDelta < 35, 'scene flashed during descent')
     assert.ok(points.length > 20)
     assert.ok(
       points.every((y) => y > top && y < bottom),

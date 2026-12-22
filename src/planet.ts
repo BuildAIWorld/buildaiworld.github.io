@@ -5,6 +5,7 @@ import { Geometry } from './geometry'
 import { ease } from './story'
 
 export const radius = 31
+export const flattenAt = 5.6
 
 // The bridge is the tangent point. Arc length, rather than the projected
 // chord, is measured in valley units, so props stay on their own plots.
@@ -65,7 +66,7 @@ export function orbit(scene: Scene) {
   }
   return {
     update(seconds: number) {
-      shader.setFloat('curve', 1 - ease(seconds, 2.8, 5.6))
+      shader.setFloat('curve', 1 - ease(seconds, 2.8, flattenAt))
       shader.setVector3('eye', scene.activeCamera!.position)
       clouds.position.x = Math.sin(seconds * 0.6) * 1.45
       clouds.scaling.x = 1 + ease(seconds, 2, 4) * 0.56

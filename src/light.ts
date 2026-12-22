@@ -1,7 +1,12 @@
 import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial.js'
 import { RenderTargetTexture } from '@babylonjs/core/Materials/Textures/renderTargetTexture.js'
 import { Color4 } from '@babylonjs/core/Maths/math.color.js'
+import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
 import type { Scene } from '@babylonjs/core/scene.js'
+
+// All valley meshes have the same vertex layout. Keep the two effects on
+// their materials so changing a mesh's projection cannot evict either one.
+const storeEffectOnSubMeshes = false
 
 // Parallel light over the riverside. Store the height of the first surface
 // facing the sun in two 8-bit channels, also on devices without float targets.
@@ -39,19 +44,32 @@ export function shadows(scene: Scene) {
   }`,
     },
     { attributes: ['position'], uniforms: ['world'] },
+    storeEffectOnSubMeshes,
   )
   caster.backFaceCulling = false
   const sun = daylight(scene)
   sun.setTexture('sunMap', map).setFloat('texel', 1 / size)
   let count = -1
-  return (active: boolean) => {
-    if (active && count !== scene.meshes.length) {
-      if (count < 0) scene.customRenderTargets.push(map)
-      count = scene.meshes.length
-      map.renderList = scene.meshes.slice()
-      map.setMaterialForRendering(map.renderList, caster)
-    }
-    sun.setFloat('shadows', active ? 1 : 0)
+  return {
+    ready(terrain: Mesh) {
+      // Start both compilations even if the first is still pending.
+      const lit = sun.isReady(terrain)
+      const depth = caster.isReady(terrain)
+      if (!lit || !depth) {
+        const error = sun.getEffect()?.getCompilationError() || caster.getEffect()?.getCompilationError()
+        if (error) throw new Error(error)
+      }
+      return lit && depth
+    },
+    draw(strength: number) {
+      if (count !== scene.meshes.length) {
+        if (count < 0) scene.customRenderTargets.push(map)
+        count = scene.meshes.length
+        map.renderList = scene.meshes.slice()
+        map.setMaterialForRendering(map.renderList, caster)
+      }
+      sun.setFloat('lighting', strength)
+    },
   }
 }
 
@@ -64,7 +82,7 @@ attribute vec4 color;
 uniform mat4 world;
 uniform mat4 viewProjection;
 uniform vec3 eye;
-uniform float clock,wind;
+uniform float clock,wind,lighting;
 varying vec4 paint;
 varying vec3 p;
 varying float depth;
@@ -72,7 +90,7 @@ void main(){
  p=(world*vec4(position,1.)).xyz;
  paint=color;
  if(color.a>8.5&&color.a<9.5){
-    float d=max(0.,p.x-3.65);
+    float d=max(0.,p.x-3.65)*lighting;
     p.z+=d*(.12+.09*wind)*sin(4.*d-clock*(3.+wind*3.));
     p.y-=d*(.18-.14*wind+.04*sin(3.*d-clock*3.));
  }
@@ -87,7 +105,7 @@ varying float depth;
 uniform float clock,night,dusk,rain,farStart,veil;
 uniform vec3 horizon;
 uniform sampler2D sunMap;
-uniform float shadows,texel;
+uniform float lighting,texel;
 ${sunSpace}
 float castShade(vec2 uv){
  vec2 packedHeight=texture2D(sunMap,uv).rg;
@@ -100,7 +118,7 @@ void main(){
  float warm=smoothstep(0.,6.,clock)*(1.-smoothstep(10.,20.,clock));
  col*=vec3(1.+.15*dusk+.08*warm,1.-.12*dusk,1.-.26*dusk-.13*warm);
  vec2 uv=shadowUV(p);
- if(shadows>.5&&min(uv.x,uv.y)>0.&&max(uv.x,uv.y)<1.){
+ if(min(uv.x,uv.y)>0.&&max(uv.x,uv.y)<1.){
   vec2 a=texel*vec2(.54,.78),b=texel*vec2(-.54,.78);
   float shade=.25*(castShade(uv+a)+castShade(uv-a)+castShade(uv+b)+castShade(uv-b));
   col*=mix(vec3(1.09,1.035,.975),vec3(.68,.756,.854),shade*(1.-.46*night));
@@ -125,7 +143,7 @@ void main(){
  float haze=smoothstep(farStart-1.,farStart+25.-rain*6.,depth);
  if(k>5.5&&k<7.5)haze*=.66;
  col=mix(col,horizon,haze);
- gl_FragColor=vec4(mix(col,vec3(.045,.095,.17),veil),1.);
+ gl_FragColor=vec4(mix(mix(paint.rgb,col,lighting),vec3(.045,.095,.17),veil),1.);
 }`
 const palette = new WeakMap<Scene, ShaderMaterial>()
 export function daylight(scene: Scene) {
@@ -150,10 +168,11 @@ export function daylight(scene: Scene) {
           'farStart',
           'horizon',
           'veil',
-          'shadows',
+          'lighting',
           'texel',
         ],
       },
+      storeEffectOnSubMeshes,
     )
     mat.backFaceCulling = false
     palette.set(scene, mat)
