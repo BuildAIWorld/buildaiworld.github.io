@@ -1,6 +1,6 @@
 import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial.js'
 import type { Scene } from '@babylonjs/core/scene.js'
-import { archipelago, cirrus } from './art'
+import { archipelago, cirrus } from '@myaiworld/assets/gateway'
 import { Geometry } from './geometry'
 import { ease } from './story'
 

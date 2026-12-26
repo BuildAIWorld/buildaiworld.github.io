@@ -1,4 +1,4 @@
-import { randomSource } from './art'
+import { randomSource } from '@myaiworld/assets/gateway'
 import { ease, type Shot, street } from './story'
 import type { Project } from './lettering'
 export function evening(ctx: CanvasRenderingContext2D, project: Project, s: Shot) {

@@ -1,5 +1,5 @@
 import { Geometry, type Point } from './geometry'
-import { randomSource } from './art'
+import { randomSource } from '@myaiworld/assets/gateway'
 
 // One batch per construction stage, local to the plot. Elevations are relative to grade.
 export type Course = {

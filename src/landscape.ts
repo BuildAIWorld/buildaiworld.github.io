@@ -1,4 +1,4 @@
-import { ocean, randomSource } from './art'
+import { ocean, randomSource } from '@myaiworld/assets/gateway'
 import { Geometry, type Point } from './geometry'
 import { street } from './story'
 

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Locale } from './i18n'
-import emblem from './logo.svg'
+import { gameEmblem as emblem } from '@myaiworld/assets/branding'
 
 const loading = {
   'zh-Hans': ['正在加载世界…', '正在准备场景…', '跳过动画'],

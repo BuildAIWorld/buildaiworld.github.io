@@ -1,3 +1,4 @@
+import { gameEmblem } from '@myaiworld/assets/branding'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 import { locales, pagePath } from './src/About.tsx'
@@ -40,4 +41,16 @@ function searchPages(): Plugin {
   }
 }
 
-export default defineConfig({ plugins: [react(), searchPages()] })
+export default defineConfig({
+  plugins: [
+    react(),
+    {
+      name: 'game-emblem',
+      transformIndexHtml: {
+        order: 'pre',
+        handler: (html) => html.replaceAll('__GAME_EMBLEM__', gameEmblem),
+      },
+    },
+    searchPages(),
+  ],
+})
