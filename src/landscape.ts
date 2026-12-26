@@ -113,9 +113,9 @@ export function landscape(compact: boolean) {
             x + random() * 1.55 - 0.77,
             -0.38,
             z + random() * 1.8 - 0.9,
-            0.13 + random() * 0.56,
+            0.018 + random() * 0.028,
             0.003,
-            0.029,
+            0.13 + Math.abs(Math.sin(x + z + k)) * 0.32,
             '#95f7eb',
           )
         continue

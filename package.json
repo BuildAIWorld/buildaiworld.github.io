@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@babylonjs/core": "^9.40.0",
-    "@myaiworld/assets": "file:myaiworld-assets-1.0.0.tgz",
+    "@myaiworld/assets": "1.0.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

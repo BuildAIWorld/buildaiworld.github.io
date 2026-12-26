@@ -22,7 +22,7 @@ On phones the board and the row of two links share a width. `src/board.css` rese
 
 ## Local preview
 
-Use Node.js 24.18.0 and npm 11.16.0. Place the reviewed `myaiworld-assets-1.0.0.tgz` beside package.json. To build it locally, install the assets workspace with `npm ci --ignore-scripts` there, then run `node my-ai-world/scripts/asset-sdk.mjs website` from the common parent. The lockfile checks the SDK digest. Keep the archive out of Git. Once the archive is present the app builds independently.
+Use Node.js 24.18.0 and npm 11.16.0. Install the pinned `@myaiworld/assets` SDK from npm with the committed lockfile. The build needs no separate artwork checkout.
 
 ```sh
 npm ci
@@ -60,7 +60,7 @@ Set these public URLs in the build environment or an untracked `.env.local`. Nev
 - `district.ts` prepares the cabin, house and estate in sequence. Each generator yields a construction layer per frame using `architecture.ts`. Distant views omit small decorative layers. `exchange.ts` adds the buyer and hand props. `lettering.ts` and `showers.ts` project localized signs, lights and weather onto the overlay canvas.
 - `river.ts` owns the clock and engine. Late required modules hold the last complete shot. A failed required chapter returns to the completed portion of the valley. A missing evening overlay skips rain streaks and halos. Replay reuses the models. Unmounting removes the listeners, observer, scene and engine.
 
-The SDK entry `@myaiworld/assets/gateway` supplies the seeded random source and planet art for the ocean, islands and clouds. Website owns projection, lighting, local architecture and motion.
+The SDK entry `@myaiworld/assets/gateway` supplies the seeded random source and planet art for the ocean, islands and clouds. The same entry exports `waterLight` for the valley. `src/light.ts` supplies the authored channel, bank distance, daylight and local clock. `src/landscape.ts` adds narrow streaks. Website owns projection, lighting, local architecture and motion.
 
 The website reads the game and Council marks from `@myaiworld/assets/branding`. Preserve the separately licensed GitHub mark.
 

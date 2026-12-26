@@ -1,3 +1,4 @@
+import { waterLight } from '@myaiworld/assets/gateway'
 import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial.js'
 import { RenderTargetTexture } from '@babylonjs/core/Materials/Textures/renderTargetTexture.js'
 import { Color4 } from '@babylonjs/core/Maths/math.color.js'
@@ -107,6 +108,7 @@ uniform vec3 horizon;
 uniform sampler2D sunMap;
 uniform float lighting,texel;
 ${sunSpace}
+${waterLight}
 float castShade(vec2 uv){
  vec2 packedHeight=texture2D(sunMap,uv).rg;
  float d=32.*(packedHeight.r+packedHeight.g/255.)-2.-p.y;
@@ -130,8 +132,12 @@ void main(){
     col=mix(col,vec3(1.2,.69+.2*fract(p.y),.29),on);
  }
  if(k>5.5 && k<7.5){
-    float wave=sin(p.x*3.7+clock*1.8+sin(p.z*2.))*sin(p.z*12.+clock*2.);
-    col+=vec3(.32,.58,.64)*pow(abs(wave),14.)*(1.-.65*night);
+    float center=sin(p.z*.305)*max(0.,p.z-4.)*.28;
+    float bank=(k>6.5||p.z < -5.)?8.:max(0.,3.-abs(p.x-center));
+    vec2 current=vec2(p.x-center,p.z);
+    float wave=waterNoise(current*vec2(4.,1.4)+vec2(0.,clock));
+    vec3 lit=waterLight(col,current,clock,k>6.5?1.:0.,bank,1.);
+    col=mix(col,lit,1.-.76*night);
     if(k>6.5)col+=vec3(.0,.18,.29)*night;
     else col+=vec3(.92,.47,.14)*night*max(0.,1.-abs(abs(p.x)-2.85)*1.2)*(.32+.4*wave);
  }

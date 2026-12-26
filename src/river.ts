@@ -118,7 +118,7 @@ function compose(scene: Scene, intro: boolean, overlay: HTMLCanvasElement) {
     bundle.scaling.setAll(1 - ease(t, 17.64, 18.83))
     bundle.setEnabled(t < 18.83)
     exchange?.(shot, poses.buyer, poses.lead)
-    stream.position.z = -0.28 * Math.sin(t * 1.56)
+    stream.position.z = -0.071 * Math.sin(t * 1.56)
     street.draw(shot, distance)
     const horizon = Color3.Lerp(new Color3(0.67, 0.892, 0.985), new Color3(1, 0.61, 0.4), dusk)
     const sky = Color3.Lerp(horizon, new Color3(0.115, 0.204, 0.36), night)
