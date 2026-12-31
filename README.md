@@ -22,7 +22,7 @@ On phones the board and the row of two links share a width. `src/board.css` rese
 
 ## Local preview
 
-Use Node.js 24.18.0 and npm 11.16.0. Install `@myaiworld/assets@1.1.1` from npm with the committed lockfile. The build needs no separate artwork checkout.
+Use Node.js 24.18.0 and npm 11.16.0. Install `@myaiworld/assets@1.2.0` from npm with the committed lockfile. The build needs no separate artwork checkout.
 
 ```sh
 npm ci
